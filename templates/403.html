@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>403 — нет доступа</h1>
+<p>У вашей роли нет права на эту страницу.</p>
+<a href="{% url 'dashboard' %}">На главную</a>
+{% endblock %}

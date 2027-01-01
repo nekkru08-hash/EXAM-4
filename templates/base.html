@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>StockFlow</title>
+</head>
+<body>
+    {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}">Главная</a>
+        {% if perms.stock.view_product %}| <a href="{% url 'product-list' %}">Товары</a> | <a href="{% url 'category-list' %}">Категории</a>{% endif %}
+        {% if perms.stock.view_supplier %}| <a href="{% url 'supplier-list' %}">Поставщики</a>{% endif %}
+        {% if perms.stock.view_stockmovement %}| <a href="{% url 'movement-list' %}">Движения</a>{% endif %}
+        {% if perms.stock.view_purchaseorder %}| <a href="{% url 'order-list' %}">Заказы</a>{% endif %}
+        {% if perms.stock.view_reports %}| <a href="{% url 'reports' %}">Отчёты</a>{% endif %}
+        {% if perms.stock.delete_product %}| <a href="{% url 'trash' %}">Корзина</a>{% endif %}
+        {% if perms.stock.manage_team %}| <a href="{% url 'team' %}">Team</a>{% endif %}
+        | <a href="{% url 'profile' %}">{{ user.username }}</a>
+        <form method="post" action="{% url 'logout' %}" style="display:inline">
+            {% csrf_token %}
+            <button>Выйти</button>
+        </form>
+    {% else %}
+        <a href="{% url 'login' %}">Вход</a> | <a href="{% url 'register' %}">Регистрация</a>
+    {% endif %}
+    <hr>
+    {% block content %}{% endblock %}
+</body>
+</html>
