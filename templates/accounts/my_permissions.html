@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Мои права</h1>
+<ul>
+    {% for perm in all_perms %}
+        <li>{{ perm }}</li>
+    {% empty %}
+        <li>Прав нет — ждите, пока менеджер даст роль</li>
+    {% endfor %}
+</ul>
+{% endblock %}

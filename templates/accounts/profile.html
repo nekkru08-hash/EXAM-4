@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Мой профиль</h1>
+{% if user.avatar %}<img src="{{ user.avatar.url }}" width="100">{% endif %}
+<p>Логин: {{ user.username }}</p>
+<p>Почта: {{ user.email }}</p>
+<p>Имя: {{ user.first_name }} {{ user.last_name }}</p>
+<p>Телефон: {{ user.phone }}</p>
+<p>Должность: {{ user.position }}</p>
+<p>Роль: {% for group in user.groups.all %}{{ group.name }}{% empty %}нет роли{% endfor %}</p>
+<p>Движений сегодня: {{ today_count }}, за месяц: {{ month_count }}</p>
+<a href="{% url 'profile-edit' %}">Изменить</a> |
+<a href="{% url 'my-permissions' %}">Мои права</a>
+{% endblock %}

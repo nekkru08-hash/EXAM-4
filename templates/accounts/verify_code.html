@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Подтверждение почты</h1>
+<p>Код отправлен на {{ person.email }}</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button>Подтвердить</button>
+</form>
+<form method="post" action="{% url 'resend-code' person.pk %}">
+    {% csrf_token %}
+    <button>Отправить новый код</button>
+</form>
+{% endblock %}
