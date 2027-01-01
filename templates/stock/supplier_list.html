@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Поставщики</h1>
+{% if perms.stock.add_supplier %}<a href="{% url 'supplier-add' %}">+ Добавить</a>{% endif %}
+<table border="1">
+    <tr><th>Название</th><th>Телефон</th><th>Товаров</th></tr>
+    {% for s in object_list %}
+    <tr>
+        <td><a href="{% url 'supplier-detail' s.slug %}">{{ s.name }}</a></td>
+        <td>{{ s.phone }}</td>
+        <td>{{ s.products_count }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3">Пусто</td></tr>
+    {% endfor %}
+</table>
+{% include 'pagination.html' %}
+{% endblock %}

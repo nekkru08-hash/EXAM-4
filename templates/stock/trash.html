@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Корзина</h1>
+<h2>Товары</h2>
+{% for item in products %}
+    <p>{{ item }} (удалён {{ item.deleted_at|date:"d.m.Y" }})
+    <form method="post" action="{% url 'restore' 'product' item.pk %}" style="display:inline">{% csrf_token %}<button>Восстановить</button></form>
+    {% if user.is_superuser %}<form method="post" action="{% url 'delete-forever' 'product' item.pk %}" style="display:inline">{% csrf_token %}<button>Навсегда</button></form>{% endif %}
+    </p>
+{% empty %}<p>пусто</p>{% endfor %}
+
+<h2>Поставщики</h2>
+{% for item in suppliers %}
+    <p>{{ item }}
+    <form method="post" action="{% url 'restore' 'supplier' item.pk %}" style="display:inline">{% csrf_token %}<button>Восстановить</button></form>
+    {% if user.is_superuser %}<form method="post" action="{% url 'delete-forever' 'supplier' item.pk %}" style="display:inline">{% csrf_token %}<button>Навсегда</button></form>{% endif %}
+    </p>
+{% empty %}<p>пусто</p>{% endfor %}
+
+<h2>Категории</h2>
+{% for item in categories %}
+    <p>{{ item }}
+    <form method="post" action="{% url 'restore' 'category' item.pk %}" style="display:inline">{% csrf_token %}<button>Восстановить</button></form>
+    {% if user.is_superuser %}<form method="post" action="{% url 'delete-forever' 'category' item.pk %}" style="display:inline">{% csrf_token %}<button>Навсегда</button></form>{% endif %}
+    </p>
+{% empty %}<p>пусто</p>{% endfor %}
+{% endblock %}

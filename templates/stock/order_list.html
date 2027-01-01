@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Заказы</h1>
+{% if perms.stock.add_purchaseorder %}<a href="{% url 'order-add' %}">+ Новый заказ</a>{% endif %}
+<p>
+    <a href="?">Все</a> |
+    <a href="?status=ordered">Заказан</a> |
+    <a href="?status=received">Получен</a> |
+    <a href="?status=cancelled">Отменён</a>
+</p>
+<table border="1">
+    <tr><th>Номер</th><th>Поставщик</th><th>Товар</th><th>Кол-во</th><th>Сумма</th><th>Ждём</th><th>Статус</th></tr>
+    {% for o in object_list %}
+    <tr {% if o.is_late %}style="color:red"{% endif %}>
+        <td><a href="{% url 'order-detail' o.number %}">{{ o.number }}</a></td>
+        <td>{{ o.supplier.name }}</td>
+        <td>{{ o.product.name }}</td>
+        <td>{{ o.quantity }}</td>
+        <td>{{ o.total }}</td>
+        <td>{{ o.expected_date }}</td>
+        <td>{{ o.get_status_display }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">Пусто</td></tr>
+    {% endfor %}
+</table>
+{% include 'pagination.html' %}
+{% endblock %}

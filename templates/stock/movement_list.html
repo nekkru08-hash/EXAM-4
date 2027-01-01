@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Движения</h1>
+<p>Приход: {{ totals.total_in|default:0 }} | Расход: {{ totals.total_out|default:0 }} | Списание: {{ totals.total_writeoff|default:0 }}</p>
+<form method="get">
+    <select name="kind">
+        <option value="">Все</option>
+        <option value="in" {% if request.GET.kind == 'in' %}selected{% endif %}>Приход</option>
+        <option value="out" {% if request.GET.kind == 'out' %}selected{% endif %}>Расход</option>
+        <option value="writeoff" {% if request.GET.kind == 'writeoff' %}selected{% endif %}>Списание</option>
+    </select>
+    <input type="date" name="date" value="{{ request.GET.date }}">
+    <button>Фильтр</button>
+</form>
+<table border="1">
+    <tr><th>Когда</th><th>Вид</th><th>Товар</th><th>Кол-во</th><th>Сумма</th><th>Кто</th><th>Заметка</th></tr>
+    {% for m in object_list %}
+    <tr>
+        <td>{{ m.created_at|date:"d.m.Y H:i" }}</td>
+        <td>{{ m.get_kind_display }}</td>
+        <td>{{ m.product.name }}</td>
+        <td>{{ m.quantity }}</td>
+        <td>{{ m.total }}</td>
+        <td>{{ m.created_by }}</td>
+        <td>{{ m.note }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">Пусто</td></tr>
+    {% endfor %}
+</table>
+{% include 'pagination.html' %}
+{% endblock %}

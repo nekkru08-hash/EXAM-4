@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Заказ {{ object.number }}</h1>
+<p>Поставщик: {{ object.supplier.name }} | Товар: {{ object.product.name }}</p>
+<p>{{ object.quantity }} × {{ object.price }} = {{ object.total }}</p>
+<p>Ждём: {{ object.expected_date }} {% if object.is_late %}<b style="color:red">ОПАЗДЫВАЕТ</b>{% endif %}</p>
+<p>Статус: {{ object.get_status_display }}</p>
+<p>Заказал: {{ object.created_by }}</p>
+{% if object.received_by %}<p>Принял: {{ object.received_by }} ({{ object.received_at|date:"d.m.Y H:i" }})</p>{% endif %}
+
+{% if object.status == 'ordered' %}
+    {% if perms.stock.receive_order %}
+    <form method="post" action="{% url 'order-receive' object.number %}">
+        {% csrf_token %}
+        <button>Принять товар</button>
+    </form>
+    {% endif %}
+    {% if perms.stock.change_purchaseorder %}
+    <form method="post" action="{% url 'order-cancel' object.number %}">
+        {% csrf_token %}
+        <button>Отменить заказ</button>
+    </form>
+    {% endif %}
+{% endif %}
+{% endblock %}

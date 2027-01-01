@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Отчёты</h1>
+<h2>Категории</h2>
+<table border="1">
+    <tr><th>Категория</th><th>Товаров</th><th>Стоимость</th></tr>
+    {% for c in categories %}<tr><td>{{ c.name }}</td><td>{{ c.products_count }}</td><td>{{ c.value|default:0 }}</td></tr>{% endfor %}
+</table>
+<h2>Топ-5 продаж</h2>
+<ol>{% for p in top_sold %}<li>{{ p.name }} — продано {{ p.sold }}</li>{% empty %}<li>продаж нет</li>{% endfor %}</ol>
+<h2>Списано на сумму: {{ writeoffs }}</h2>
+{% endblock %}

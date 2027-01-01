@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Товары</h1>
+{% if perms.stock.add_product %}<a href="{% url 'product-add' %}">+ Добавить товар</a>{% endif %}
+<form method="get">
+    <input name="q" value="{{ request.GET.q }}" placeholder="Название или SKU">
+    <select name="category">
+        <option value="">Все категории</option>
+        {% for c in categories %}<option value="{{ c.slug }}" {% if request.GET.category == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <select name="supplier">
+        <option value="">Все поставщики</option>
+        {% for s in suppliers %}<option value="{{ s.slug }}" {% if request.GET.supplier == s.slug %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+    </select>
+    <label><input type="checkbox" name="low" value="1" {% if request.GET.low %}checked{% endif %}> Мало</label>
+    <select name="sort">
+        <option value="">По названию</option>
+        <option value="quantity" {% if request.GET.sort == 'quantity' %}selected{% endif %}>По количеству</option>
+        <option value="margin" {% if request.GET.sort == 'margin' %}selected{% endif %}>По наценке</option>
+    </select>
+    <button>Найти</button>
+</form>
+<table border="1">
+    <tr><th>Название</th><th>SKU</th><th>Категория</th><th>Кол-во</th><th>Цена</th><th>Наценка</th></tr>
+    {% for p in object_list %}
+    <tr {% if p.is_low %}style="color:red"{% endif %}>
+        <td><a href="{% url 'product-detail' p.slug %}">{{ p.name }}</a></td>
+        <td>{{ p.sku }}</td>
+        <td>{{ p.category.name }}</td>
+        <td>{{ p.quantity }} {{ p.get_unit_display }}</td>
+        <td>{{ p.sell_price }}</td>
+        <td>{{ p.margin }}%</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">Ничего не найдено</td></tr>
+    {% endfor %}
+</table>
+{% include 'pagination.html' %}
+{% endblock %}

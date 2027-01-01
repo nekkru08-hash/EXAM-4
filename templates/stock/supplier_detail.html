@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ object.name }}</h1>
+<p>Телефон: {{ object.phone }} | Почта: {{ object.email }} | Адрес: {{ object.address }}</p>
+<p>Оплачено за полученные заказы: {{ paid }}</p>
+{% if perms.stock.change_supplier %}<a href="{% url 'supplier-edit' object.slug %}">Изменить</a>{% endif %}
+{% if perms.stock.delete_supplier %}| <a href="{% url 'supplier-delete' object.slug %}">Удалить</a>{% endif %}
+<h2>Товары</h2>
+<ul>{% for p in products %}<li><a href="{% url 'product-detail' p.slug %}">{{ p.name }}</a> — {{ p.quantity }}</li>{% empty %}<li>нет</li>{% endfor %}</ul>
+{% endblock %}

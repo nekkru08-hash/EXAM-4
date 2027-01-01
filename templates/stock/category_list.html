@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Категории</h1>
+{% if perms.stock.add_category %}<a href="{% url 'category-add' %}">+ Добавить</a>{% endif %}
+<table border="1">
+    <tr><th>Название</th><th>Товаров</th><th></th></tr>
+    {% for c in object_list %}
+    <tr>
+        <td><a href="{% url 'product-list' %}?category={{ c.slug }}">{{ c.name }}</a></td>
+        <td>{{ c.products_count }}</td>
+        <td>
+            {% if perms.stock.change_category %}<a href="{% url 'category-edit' c.slug %}">Изменить</a>{% endif %}
+            {% if perms.stock.delete_category %}<a href="{% url 'category-delete' c.slug %}">Удалить</a>{% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3">Пусто</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

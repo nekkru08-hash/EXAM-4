@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Главная</h1>
+{% if no_role %}
+    <p>У вас пока нет роли. Менеджер даст её на странице Team.</p>
+{% else %}
+    <p>Товаров: {{ products_count }} | Мало на складе: {{ low_count }} | Стоимость склада: {{ stock_value }}</p>
+    <h2>Заказы на сегодня</h2>
+    <ul>{% for order in orders_today %}<li><a href="{% url 'order-detail' order.number %}">{{ order.number }}</a> — {{ order.product.name }}</li>{% empty %}<li>нет</li>{% endfor %}</ul>
+    <h2>Опаздывают</h2>
+    <ul>{% for order in orders_late %}<li><a href="{% url 'order-detail' order.number %}">{{ order.number }}</a> — ждали {{ order.expected_date }}</li>{% empty %}<li>нет</li>{% endfor %}</ul>
+    <h2>Последние движения</h2>
+    <ul>{% for m in last_movements %}<li>{{ m.created_at|date:"d.m H:i" }} — {{ m.get_kind_display }} {{ m.quantity }} — {{ m.product.name }} ({{ m.created_by }})</li>{% empty %}<li>нет</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

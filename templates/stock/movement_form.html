@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{% if kind == 'in' %}Приход{% elif kind == 'out' %}Расход{% else %}Списание{% endif %}: {{ product.name }}</h1>
+<p>Сейчас на складе: {{ product.quantity }}</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button>Сохранить</button>
+</form>
+{% endblock %}

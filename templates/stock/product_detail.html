@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ object.name }}</h1>
+{% if object.photo %}<img src="{{ object.photo.url }}" width="200">{% endif %}
+<p>SKU: {{ object.sku }} | Категория: {{ object.category.name }} | Поставщик: <a href="{% url 'supplier-detail' object.supplier.slug %}">{{ object.supplier.name }}</a></p>
+<p>На складе: {{ object.quantity }} {{ object.get_unit_display }} {% if object.is_low %}<b style="color:red">МАЛО</b>{% endif %}</p>
+<p>Покупка: {{ object.buy_price }} | Продажа: {{ object.sell_price }} | Наценка: {{ object.margin }}%</p>
+<p>Стоимость на складе: {{ object.stock_value }}</p>
+
+{% if perms.stock.add_stockmovement %}
+    <a href="{% url 'movement-add' object.slug %}?kind=in">+ Приход</a> |
+    <a href="{% url 'movement-add' object.slug %}?kind=out">− Расход</a>
+{% endif %}
+{% if perms.stock.make_writeoff %}| <a href="{% url 'movement-add' object.slug %}?kind=writeoff">Списать</a>{% endif %}
+{% if perms.stock.add_purchaseorder %}| <a href="{% url 'order-add' %}?product={{ object.slug }}">Заказать</a>{% endif %}
+{% if perms.stock.change_product %}| <a href="{% url 'product-edit' object.slug %}">Изменить</a>{% endif %}
+{% if perms.stock.delete_product %}| <a href="{% url 'product-delete' object.slug %}">Удалить</a>{% endif %}
+
+<h2>Движения</h2>
+<ul>{% for m in movements %}<li>{{ m.created_at|date:"d.m.Y H:i" }} — {{ m.get_kind_display }} {{ m.quantity }} × {{ m.price }} = {{ m.total }} ({{ m.created_by }}) {{ m.note }}</li>{% empty %}<li>нет</li>{% endfor %}</ul>
+{% endblock %}
