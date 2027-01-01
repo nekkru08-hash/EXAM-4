@@ -16,7 +16,6 @@ from .forms import RegisterForm, CodeForm, LoginForm, ForgotPasswordForm, ResetP
 from .models import User, EmailCode
 
 
-# sozdaet novyy kod i otpravlyaet ego na pochtu
 def send_code(user):
     user.codes.all().delete()
     code = str(secrets.randbelow(900000) + 100000)
@@ -24,7 +23,6 @@ def send_code(user):
     send_mail('Код StockFlow', f'Ваш код: {code}', None, [user.email])
 
 
-# registraciya: sozdaet ne aktivnogo polzovatelya i shlet kod
 def register(request):
     if request.method != 'POST':
         return render(request, 'accounts/register.html', {'form': RegisterForm()})
@@ -43,7 +41,6 @@ def register(request):
     return redirect('verify-code', user.pk)
 
 
-# vvod koda: esli kod vernyy, polzovatel stanovitsya aktivnym i vhodit
 def verify_code(request, pk):
     user = get_object_or_404(User, pk=pk, is_active=False)
 
@@ -66,7 +63,6 @@ def verify_code(request, pk):
     return redirect('dashboard')
 
 
-# otpravit kod eshe raz
 def resend_code(request, pk):
     user = get_object_or_404(User, pk=pk, is_active=False)
     if request.method == 'POST':
@@ -74,7 +70,6 @@ def resend_code(request, pk):
     return redirect('verify-code', user.pk)
 
 
-# vhod
 def login_view(request):
     if request.method != 'POST':
         return render(request, 'accounts/login.html', {'form': LoginForm()})
@@ -92,14 +87,12 @@ def login_view(request):
     return redirect('dashboard')
 
 
-# vyhod
 def logout_view(request):
     if request.method == 'POST':
         logout(request)
     return redirect('login')
 
 
-# zabyli parol: shlet kod na pochtu
 def forgot_password(request):
     if request.method != 'POST':
         return render(request, 'accounts/forgot_password.html', {'form': ForgotPasswordForm()})
@@ -117,7 +110,6 @@ def forgot_password(request):
     return redirect('reset-password', user.pk)
 
 
-# novyy parol: nuzhen kod s pochty
 def reset_password(request, pk):
     user = get_object_or_404(User, pk=pk, is_active=True)
 
@@ -139,7 +131,6 @@ def reset_password(request, pk):
     return redirect('login')
 
 
-# moy profil i skolko dvizheniy ya sdelal
 class ProfileView(LoginRequiredMixin, TemplateView):
     template_name = 'accounts/profile.html'
 
@@ -152,7 +143,6 @@ class ProfileView(LoginRequiredMixin, TemplateView):
         return context
 
 
-# izmenit svoy profil
 class ProfileEditView(LoginRequiredMixin, UpdateView):
     form_class = ProfileForm
     template_name = 'accounts/profile_form.html'
@@ -162,7 +152,6 @@ class ProfileEditView(LoginRequiredMixin, UpdateView):
         return self.request.user
 
 
-# spisok moih prav
 class MyPermissionsView(LoginRequiredMixin, TemplateView):
     template_name = 'accounts/my_permissions.html'
 
@@ -172,7 +161,6 @@ class MyPermissionsView(LoginRequiredMixin, TemplateView):
         return context
 
 
-# stranica Team: vse lyudi i ih roli
 class TeamView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = 'stock.manage_team'
     model = User
@@ -187,7 +175,6 @@ class TeamView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         return context
 
 
-# dat cheloveku rol (sebe nelzya)
 @login_required
 @permission_required('stock.manage_team', raise_exception=True)
 def team_role(request, pk):

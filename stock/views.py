@@ -11,7 +11,6 @@ from .forms import CategoryForm, SupplierForm, ProductForm, MovementForm, Purcha
 from .models import Category, Supplier, Product, StockMovement, PurchaseOrder
 
 
-# sohranyaet filtry, kogda perehodim na stranicu 2, 3...
 class QueryMixin:
 
     def get_context_data(self, **kwargs):
@@ -22,7 +21,6 @@ class QueryMixin:
         return context
 
 
-# glavnaya stranica: cifry, zakazy na segodnya, poslednie dvizheniya
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = 'stock/dashboard.html'
 
@@ -40,14 +38,11 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context['stock_value'] = value['total'] or 0
         context['last_movements'] = StockMovement.objects.select_related('product', 'created_by').order_by('-created_at')[:10]
         orders = PurchaseOrder.objects.filter(status='ordered').select_related('supplier', 'product')
-        # zakazy, kotorye zhdem segodnya
         context['orders_today'] = orders.filter(expected_date=today)
-        # zakazy, kotorye opazdyvayut
         context['orders_late'] = orders.filter(expected_date__lt=today)
         return context
 
 
-# spisok tovarov: poisk, filtry, sortirovka
 class ProductListView(LoginRequiredMixin, PermissionRequiredMixin, QueryMixin, ListView):
     permission_required = 'stock.view_product'
     model = Product
@@ -82,7 +77,6 @@ class ProductListView(LoginRequiredMixin, PermissionRequiredMixin, QueryMixin, L
         return context
 
 
-# stranica odnogo tovara i ego dvizheniya
 class ProductDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     permission_required = 'stock.view_product'
     model = Product
@@ -96,7 +90,6 @@ class ProductDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView)
         return context
 
 
-# dobavit tovar
 class ProductCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     permission_required = 'stock.add_product'
     model = Product
@@ -105,7 +98,6 @@ class ProductCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView)
     success_url = reverse_lazy('product-list')
 
 
-# izmenit tovar
 class ProductUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     permission_required = 'stock.change_product'
     model = Product
@@ -116,7 +108,6 @@ class ProductUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView)
     success_url = reverse_lazy('product-list')
 
 
-# polozhit tovar v korzinu (tolko esli kolichestvo 0)
 class ProductDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     permission_required = 'stock.delete_product'
     model = Product
@@ -131,7 +122,6 @@ class ProductDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView)
         return super().form_valid(form)
 
 
-# spisok postavshikov i skolko u nih tovarov
 class SupplierListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = 'stock.view_supplier'
     model = Supplier
@@ -142,7 +132,6 @@ class SupplierListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         return Supplier.objects.annotate(products_count=Count('products', filter=Q(products__is_deleted=False))).order_by('name')
 
 
-# stranica postavshika: ego tovary i skolko my zaplatili
 class SupplierDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     permission_required = 'stock.view_supplier'
     model = Supplier
@@ -159,7 +148,6 @@ class SupplierDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView
         return context
 
 
-# dobavit postavshika
 class SupplierCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     permission_required = 'stock.add_supplier'
     model = Supplier
@@ -168,7 +156,6 @@ class SupplierCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView
     success_url = reverse_lazy('supplier-list')
 
 
-# izmenit postavshika
 class SupplierUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     permission_required = 'stock.change_supplier'
     model = Supplier
@@ -179,7 +166,6 @@ class SupplierUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView
     success_url = reverse_lazy('supplier-list')
 
 
-# polozhit postavshika v korzinu (tolko esli u nego net tovarov)
 class SupplierDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     permission_required = 'stock.delete_supplier'
     model = Supplier
@@ -195,7 +181,6 @@ class SupplierDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView
         return super().form_valid(form)
 
 
-# spisok kategoriy i skolko v nih tovarov
 class CategoryListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = 'stock.view_product'
     model = Category
@@ -206,7 +191,6 @@ class CategoryListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         return Category.objects.annotate(products_count=Count('products', filter=only_active)).order_by('name')
 
 
-# dobavit kategoriyu
 class CategoryCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     permission_required = 'stock.add_category'
     model = Category
@@ -215,7 +199,6 @@ class CategoryCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView
     success_url = reverse_lazy('category-list')
 
 
-# izmenit kategoriyu
 class CategoryUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     permission_required = 'stock.change_category'
     model = Category
@@ -226,7 +209,6 @@ class CategoryUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView
     success_url = reverse_lazy('category-list')
 
 
-# polozhit kategoriyu v korzinu (tolko esli v ney net tovarov)
 class CategoryDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     permission_required = 'stock.delete_category'
     model = Category
@@ -242,20 +224,17 @@ class CategoryDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView
         return super().form_valid(form)
 
 
-# novoe dvizhenie: prihod, rashod ili spisanie (vid beretsya iz ?kind=)
 class MovementCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     model = StockMovement
     form_class = MovementForm
     template_name = 'stock/movement_form.html'
 
-    # kakoy vid dvizheniya v adrese
     def get_kind(self):
         kind = self.request.GET.get('kind', 'in')
         if kind not in ['in', 'out', 'writeoff']:
             return 'in'
         return kind
 
-    # komu mozhno: dlya spisaniya nuzhno osoboe pravo make_writeoff
     def test_func(self):
         user = self.request.user
         if not user.has_perm('stock.add_stockmovement'):
@@ -273,7 +252,6 @@ class MovementCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
         context['kind'] = self.get_kind()
         return context
 
-    # proveryaet, hvataet li tovara i est li prichina spisaniya
     def form_valid(self, form):
         product = self.get_product()
         kind = self.get_kind()
@@ -294,7 +272,6 @@ class MovementCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
         return reverse_lazy('product-detail', kwargs={'slug': self.kwargs['slug']})
 
 
-# istoriya vseh dvizheniy i summy
 class MovementListView(LoginRequiredMixin, PermissionRequiredMixin, QueryMixin, ListView):
     permission_required = 'stock.view_stockmovement'
     model = StockMovement
@@ -321,7 +298,6 @@ class MovementListView(LoginRequiredMixin, PermissionRequiredMixin, QueryMixin, 
         return context
 
 
-# spisok zakazov postavshikam
 class OrderListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = 'stock.view_purchaseorder'
     model = PurchaseOrder
@@ -336,7 +312,6 @@ class OrderListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         return orders.order_by('-created_at')
 
 
-# novyy zakaz postavshiku
 class OrderCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     permission_required = 'stock.add_purchaseorder'
     model = PurchaseOrder
@@ -344,7 +319,6 @@ class OrderCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     template_name = 'stock/form.html'
     success_url = reverse_lazy('order-list')
 
-    # esli prishli s knopki "Zakazat", tovar i postavshik uzhe vybrany
     def get_initial(self):
         initial = super().get_initial()
         slug = self.request.GET.get('product', '')
@@ -362,7 +336,6 @@ class OrderCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
         return super().form_valid(form)
 
 
-# stranica odnogo zakaza, ishem po nomeru PO-...
 class OrderDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     permission_required = 'stock.view_purchaseorder'
     model = PurchaseOrder
@@ -371,7 +344,6 @@ class OrderDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     slug_url_kwarg = 'number'
 
 
-# prinyat zakaz: tovar prishel, sozdaem prihod na sklad
 @login_required
 @permission_required('stock.receive_order', raise_exception=True)
 def order_receive(request, number):
@@ -396,7 +368,6 @@ def order_receive(request, number):
     return redirect('order-detail', number)
 
 
-# otmenit zakaz (tolko esli ego eshe zhdem)
 @login_required
 @permission_required('stock.change_purchaseorder', raise_exception=True)
 def order_cancel(request, number):
@@ -413,7 +384,6 @@ def order_cancel(request, number):
     return redirect('order-detail', number)
 
 
-# korzina: vse udalennye tovary, postavshiki i kategorii
 class TrashView(LoginRequiredMixin, PermissionRequiredMixin, TemplateView):
     permission_required = 'stock.delete_product'
     template_name = 'stock/trash.html'
@@ -426,7 +396,6 @@ class TrashView(LoginRequiredMixin, PermissionRequiredMixin, TemplateView):
         return context
 
 
-# slovo iz adresa -> model
 def get_model(name):
     if name == 'product':
         return Product
@@ -437,7 +406,6 @@ def get_model(name):
     return None
 
 
-# vosstanovit iz korziny
 @login_required
 @permission_required('stock.delete_product', raise_exception=True)
 def restore(request, model_name, pk):
@@ -451,7 +419,6 @@ def restore(request, model_name, pk):
     return redirect('trash')
 
 
-# udalit navsegda: tolko superpolzovatel
 @login_required
 def delete_forever(request, model_name, pk):
     if not request.user.is_superuser:
@@ -465,7 +432,6 @@ def delete_forever(request, model_name, pk):
     if request.method != 'POST':
         return redirect('trash')
 
-    # ProtectedError = u zapisi est istoriya, steret nelzya
     try:
         item.hard_delete()
     except ProtectedError:
@@ -474,7 +440,6 @@ def delete_forever(request, model_name, pk):
     return redirect('trash')
 
 
-# otchety: dengi po kategoriyam, top-5 prodazh, spisaniya
 class ReportsView(LoginRequiredMixin, PermissionRequiredMixin, TemplateView):
     permission_required = 'stock.view_reports'
     template_name = 'stock/reports.html'

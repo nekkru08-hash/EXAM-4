@@ -4,28 +4,24 @@ from django.contrib.auth.password_validation import validate_password
 from .models import User
 
 
-# forma registracii
 class RegisterForm(forms.Form):
     username = forms.CharField(label='Логин', max_length=150)
     email = forms.EmailField(label='Почта')
     password1 = forms.CharField(label='Пароль', widget=forms.PasswordInput)
     password2 = forms.CharField(label='Пароль ещё раз', widget=forms.PasswordInput)
 
-    # proveryaet, chto login svoboden
     def clean_username(self):
         username = self.cleaned_data['username']
         if User.objects.filter(username=username).exists():
             raise forms.ValidationError('Этот логин занят')
         return username
 
-    # proveryaet, chto pochta svobodna
     def clean_email(self):
         email = self.cleaned_data['email']
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError('Эта почта уже зарегистрирована')
         return email
 
-    # proveryaet, chto paroli odinakovye i ne slabye
     def clean(self):
         cleaned = super().clean()
         password1 = cleaned.get('password1')
@@ -38,23 +34,19 @@ class RegisterForm(forms.Form):
         return cleaned
 
 
-# forma dlya koda s pochty
 class CodeForm(forms.Form):
     code = forms.CharField(label='Код с почты', max_length=6)
 
 
-# forma vhoda
 class LoginForm(forms.Form):
     login = forms.CharField(label='Почта или логин')
     password = forms.CharField(label='Пароль', widget=forms.PasswordInput)
 
 
-# "zabyli parol": na etu pochtu pridet kod
 class ForgotPasswordForm(forms.Form):
     email = forms.EmailField(label='Ваша почта')
 
 
-# novyy parol po kodu s pochty
 class ResetPasswordForm(forms.Form):
     code = forms.CharField(label='Код с почты', max_length=6)
     password1 = forms.CharField(label='Новый пароль', widget=forms.PasswordInput)
@@ -72,7 +64,6 @@ class ResetPasswordForm(forms.Form):
         return cleaned
 
 
-# izmenit svoy profil
 class ProfileForm(forms.ModelForm):
 
     class Meta:
@@ -86,7 +77,6 @@ class ProfileForm(forms.ModelForm):
             'position': 'Должность',
         }
 
-    # telefon: pusto ili +998 i 9 cifr
     def clean_phone(self):
         phone = self.cleaned_data['phone']
         if phone == '':

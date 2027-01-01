@@ -4,7 +4,6 @@ from django.utils import timezone
 from .models import Category, Supplier, Product, StockMovement, PurchaseOrder
 
 
-# forma kategorii
 class CategoryForm(forms.ModelForm):
 
     class Meta:
@@ -13,7 +12,6 @@ class CategoryForm(forms.ModelForm):
         labels = {'name': 'Название (латиницей)'}
 
 
-# forma postavshika
 class SupplierForm(forms.ModelForm):
 
     class Meta:
@@ -22,7 +20,6 @@ class SupplierForm(forms.ModelForm):
         labels = {'name': 'Название', 'phone': 'Телефон', 'email': 'Почта', 'address': 'Адрес'}
 
 
-# forma tovara: sku, slug, margin i quantity rukami ne vvodyat
 class ProductForm(forms.ModelForm):
 
     class Meta:
@@ -39,14 +36,12 @@ class ProductForm(forms.ModelForm):
             'photo': 'Фото',
         }
 
-    # cena pokupki ne mozhet byt 0
     def clean_buy_price(self):
         buy_price = self.cleaned_data['buy_price']
         if buy_price == 0:
             raise forms.ValidationError('Цена покупки должна быть больше 0')
         return buy_price
 
-    # nelzya prodavat deshevle, chem kupili
     def clean(self):
         cleaned = super().clean()
         buy_price = cleaned.get('buy_price')
@@ -58,7 +53,6 @@ class ProductForm(forms.ModelForm):
         return cleaned
 
 
-# forma prihoda, rashoda i spisaniya
 class MovementForm(forms.ModelForm):
 
     class Meta:
@@ -73,7 +67,6 @@ class MovementForm(forms.ModelForm):
         return quantity
 
 
-# forma zakaza postavshiku
 class PurchaseOrderForm(forms.ModelForm):
 
     class Meta:
@@ -82,14 +75,12 @@ class PurchaseOrderForm(forms.ModelForm):
         labels = {'supplier': 'Поставщик', 'product': 'Товар', 'quantity': 'Количество', 'expected_date': 'Когда ждём'}
         widgets = {'expected_date': forms.DateInput(attrs={'type': 'date'})}
 
-    # expected_date = kogda zhdem tovar, v proshlom byt ne mozhet
     def clean_expected_date(self):
         expected_date = self.cleaned_data['expected_date']
         if expected_date < timezone.now().date():
             raise forms.ValidationError('Дата не может быть в прошлом')
         return expected_date
 
-    # tovar dolzhen byt ot etogo postavshika
     def clean(self):
         cleaned = super().clean()
         supplier = cleaned.get('supplier')
